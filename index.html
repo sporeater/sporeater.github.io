@@ -1,1 +1,466 @@
-a
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Formative Research – Modeling of Biological Systems · Creative Web</title>
+  <meta name="description" content="Infographic: Bioinformatics & Modeling of Biological Systems — GRNs, kinetic models, metabolic networks (FBA), tools (SBML, COPASI, Cytoscape), applications, and reference managers." />
+  <style>
+    :root{
+      --bg: #0b1020; --fg:#eaf2ff; --muted:#9cb3ff; --accent:#7df9ff; --accent2:#ffd166;
+      --card:#121a33; --good:#2dd4bf; --warn:#ff6b6b; --glow:0 0 1.25rem rgba(125,249,255,.55);
+    }
+    [data-theme="light"]{
+      --bg:#ffffff; --fg:#101318; --muted:#3757a6; --card:#f6f8ff;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Ubuntu,Arial,sans-serif; color:var(--fg);
+      background: radial-gradient(1500px 700px at right -10%, #061028 20%, #0d1a39 50%, #0b1020 80%) fixed;
+      overflow-x:hidden;
+    }
+    [data-theme="light"] body{ background:#fff; }
+
+    /* Hero */
+    header.hero{
+      position:relative; padding:6rem 1.25rem 4rem; text-align:center; overflow:hidden;
+      background: conic-gradient(from 220deg at 50% 50%, #0b1020, #0d1a39 20%, #091024 40%, #0b1020 60%);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    [data-theme="light"] header.hero{ background:#f8fbff; border-bottom-color:#e6ecff; }
+    .title{
+      font-size: clamp(1.8rem, 4vw + 1rem, 4rem); line-height:1.1; margin:0 auto; max-width: 1000px;
+      text-shadow:0 2px 24px rgba(125,249,255,.25);
+    }
+    [data-theme="light"] .title{ text-shadow:none; }
+    .subtitle{opacity:.85; margin:.75rem auto 0; max-width: 900px}
+    .tag{display:inline-block; margin-top:1rem; padding:.4rem .75rem; border-radius:999px; background:#18254f; color:#bcd3ff; border:1px solid rgba(255,255,255,.08)}
+    [data-theme="light"] .tag{ background:#e8efff; color:#2a3f7a; border-color:#cfdbff; }
+
+    /* Floating fun buttons */
+    .floaters{position:absolute; inset:0; pointer-events:none}
+    .floater{position:absolute; pointer-events:auto; cursor:pointer; user-select:none;
+      background:linear-gradient(135deg,#1a2e5b,#203a74); color:#fff; border:2px dashed #7df9ff;
+      padding:.6rem .9rem; border-radius:1.2rem; box-shadow:var(--glow); transform:rotate(-2deg);
+      transition: transform .2s ease, background .2s ease, filter .2s ease;
+      font-weight:700; font-size:.95rem;
+    }
+    .floater:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+    [data-theme="light"] .floater{ background:linear-gradient(135deg,#e8f0ff,#cfe0ff); color:#0d1a39; border-color:#86e9ff; }
+
+    /* Main layout */
+    main{max-width:1100px; margin:0 auto; padding:2rem 1rem 6rem;}
+    .utility{
+      display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin: -2.5rem 0 1rem;
+    }
+    .search{flex:1; min-width:240px; background:var(--card); border:1px solid rgba(255,255,255,.07); border-radius:1rem; padding:.6rem .9rem}
+    [data-theme="light"] .search{ border-color:#e6ecff }
+    .chip{background:#152045; border:1px solid rgba(255,255,255,.08); color:#d7e7ff; padding:.5rem .8rem; border-radius:999px; font-size:.9rem}
+    [data-theme="light"] .chip{ background:#eef3ff; color:#243a7a; border-color:#d7e6ff }
+    .toggle{cursor:pointer}
+
+    /* Cards */
+    .grid{display:grid; gap:1.2rem; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
+    .card{
+      background:linear-gradient(180deg, #121a33 0%, #0f1730 100%);
+      border:1px solid rgba(255,255,255,.06); border-radius:1.2rem; padding:1rem; position:relative; overflow:hidden;
+    }
+    [data-theme="light"] .card{ background:#f7f9ff; border-color:#e7eeff }
+    .card h3{margin:.2rem 0 .4rem; font-size:1.15rem}
+    details{background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.05); border-radius:.8rem; padding:.8rem;}
+    details[open]{box-shadow:inset 0 0 0 999px rgba(125,249,255,.06)}
+    [data-theme="light"] details{ background:#fff; border-color:#e8eeff; }
+    summary{cursor:pointer; list-style:none; font-weight:700}
+    summary::-webkit-details-marker{display:none}
+    .pill{display:inline-block; padding:.25rem .55rem; background:#17224a; border:1px solid rgba(255,255,255,.08); border-radius:999px; font-size:.75rem; color:#9ec5ff}
+    [data-theme="light"] .pill{ background:#e7eeff; color:#2a4a9e; border-color:#d6e3ff }
+
+    /* Toast */
+    .toast{position:fixed; right:1rem; bottom:1rem; background:#0f1730; border:1px solid rgba(255,255,255,.12); padding:.9rem 1rem; border-radius:1rem; opacity:0; pointer-events:none; transform:translateY(10px); transition: all .25s ease; max-width: 320px; z-index:99}
+    .toast.show{opacity:1; pointer-events:auto; transform:translateY(0)}
+    [data-theme="light"] .toast{ background:#1b2a57; color:#eaf2ff }
+
+    /* CTA button */
+    .cta{
+      display:inline-flex; align-items:center; gap:.5rem; padding:.9rem 1.1rem; border-radius:1rem; border:2px solid #7df9ff;
+      background:linear-gradient(120deg, rgba(125,249,255,.12), rgba(255,209,102,.12)); text-decoration:none; color:#fff; font-weight:800;
+      box-shadow:0 0 14px rgba(125,249,255,.35), inset 0 0 22px rgba(255,209,102,.12); transition: transform .15s ease, box-shadow .2s ease;
+    }
+    .cta:hover{transform:translateY(-2px); box-shadow:0 0 22px rgba(125,249,255,.55), inset 0 0 22px rgba(255,209,102,.18)}
+    .cta:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+    [data-theme="light"] .cta{ color:#0f1730 }
+
+    /* Draggable sticker */
+    .sticker{position:fixed; inset:auto auto 20% 4%; background:#203a74; color:#fff; padding:.55rem .8rem; border-radius:.8rem; border:2px solid #7df9ff; cursor:grab; user-select:none; box-shadow:var(--glow)}
+
+    /* Badges */
+    .badge{font-size:.75rem; opacity:.8;}
+
+    /* Confetti */
+    .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden}
+    .confetti i{position:absolute; width:10px; height:16px; background:linear-gradient(180deg, #7df9ff, #ffd166); opacity:.9; transform:translateY(-100px) rotate(0deg)}
+
+    /* Mutant button */
+    .mutant{
+      --w: 160px; --h: 48px; position:relative; width:var(--w); height:var(--h);
+      border-radius:16px; border:2px solid #7df9ff; background:#16244a; color:#fff; font-weight:900; letter-spacing:.5px;
+      box-shadow:var(--glow); cursor:pointer; transition:all .25s ease; overflow:hidden
+    }
+    .mutant span{position:absolute; inset:0; display:grid; place-items:center}
+    .mutant:hover{filter:brightness(1.15)}
+    .mutant.morphed{border-radius:999px; transform:rotate(-3deg) scale(1.05);}
+    .mutant:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+
+    /* Footer */
+    footer{opacity:.7; border-top:1px solid rgba(255,255,255,.06); padding:2.5rem 1rem; text-align:center}
+    [data-theme="light"] footer{ border-top-color:#e6ecff }
+
+    /* Print */
+    @media print{
+      .floaters,.sticker,.confetti,.toast,.egg{display:none}
+      body{background:#fff !important; color:#222}
+      header.hero{background:#fff !important; color:#111}
+      .card{page-break-inside:avoid}
+      details{box-shadow:none}
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      *{animation:none !important; transition:none !important}
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1 class="title">Formative Research · Modeling of Biological Systems</h1>
+    <p class="subtitle">Applied Bioinformatics: from gene regulatory networks to genome-scale metabolic models, using SBML, COPASI, and Cytoscape. A quick read—with surprises! 🌽🧀</p>
+    <span class="tag">UAC · 2025 · Fundamentals of Bioinformatics 8A</span>
+
+    <div class="floaters" aria-hidden="true">
+      <button type="button" class="floater" style="top:22%;left:6%">✨ Show me something</button>
+      <button type="button" class="floater" style="top:16%;right:10%">🎲 Random fact</button>
+      <button type="button" class="floater" style="bottom:8%;left:14%">🌽 Pop Corn</button>
+      <button type="button" class="floater" style="bottom:10%;right:12%">🧪 Lab Mode</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="utility">
+      <input id="search" class="search" placeholder="🔎 Filter concepts (type e.g. 'metabolic', 'FBA', 'COPASI')" aria-label="Filter concepts" />
+      <span class="chip toggle" id="darkToggle" role="button" tabindex="0" aria-pressed="true">🌘 Dark mode</span>
+      <button type="button" class="cta" id="printBtn" aria-label="Print or export">🖨️ Export / Print</button>
+    </div>
+
+    <!-- Identity -->
+    <section class="card" tabindex="0" aria-labelledby="work-sheet">
+      <div class="badge">Universidad Andina del Cusco · Faculty of Engineering & Architecture · Systems Engineering</div>
+      <h3 id="work-sheet">Work sheet</h3>
+      <p>
+        <strong>Course:</strong> Fundamentals of Bioinformatics (8A)<br/>
+        <strong>Instructor:</strong> Eng. Paula Sernaque Fernández<br/>
+        <strong>Students:</strong> Castillo Villaca, Araceli Abigail · Paredes Puma, Jairo Nahuel · Salas Challco, Luis Marín<br/>
+        <strong>Place & year:</strong> Cusco – Peru, 2025
+      </p>
+      <button type="button" class="mutant" id="mutantBtn" aria-live="polite"><span>Touch me!</span></button>
+    </section>
+
+    <!-- Content grid -->
+    <section class="grid" id="content">
+      <article class="card">
+        <span class="pill">Introduction</span>
+        <h3>What is Bioinformatics?</h3>
+        <details open>
+          <summary>Summary</summary>
+          <p>Bioinformatics integrates biology, computer science, mathematics, and statistics to analyze and model biological data (genomes, proteomics, etc.). It goes beyond data handling: it also simulates <em>biological systems</em> with mathematical models to understand behavior and generate predictions.:contentReference[oaicite:1]{index=1}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Modeling</span>
+        <h3>Modeling Biological Systems</h3>
+        <details>
+          <summary>Key idea</summary>
+          <p>Modeling creates mathematical/computational representations of processes or biological networks. It makes hypotheses explicit, enables simulation under many conditions, and compares results with experiments to predict phenomena and guide new experiments.:contentReference[oaicite:2]{index=2}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Methods</span>
+        <h3>Gene Regulatory Networks (GRNs)</h3>
+        <details>
+          <summary>How they are represented</summary>
+          <p>As graphs of genes/proteins (nodes) and activating/inhibiting interactions (edges). Approaches include continuous ODEs, discrete Boolean/logical, Bayesian, Petri nets, Gaussian graphical, and stochastic (Gillespie-type) models.:contentReference[oaicite:3]{index=3}</p>
+        </details>
+        <details>
+          <summary>What they are for</summary>
+          <p>They reproduce expression patterns and predict impacts of mutations or signals. Calibrated models can identify master regulators and checkpoints in development, differentiation, or responses.:contentReference[oaicite:4]{index=4}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Methods</span>
+        <h3>Kinetic Models (Biochemical Pathways)</h3>
+        <details>
+          <summary>Mathematical basis</summary>
+          <p>Ordinary differential equations with the law of mass action describe changes in concentrations and reaction rates; rule-based modeling handles combinatorial complexity.:contentReference[oaicite:5]{index=5}</p>
+        </details>
+        <details>
+          <summary>Phenomena</summary>
+          <p>Signal transduction, cell cycles, oscillations (e.g., circadian rhythm), bistability, and autoregulation. Includes parameter estimation and sensitivity analysis.:contentReference[oaicite:6]{index=6}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Methods</span>
+        <h3>Metabolic Networks (GEM/GSMM)</h3>
+        <details>
+          <summary>Focus</summary>
+          <p>At genome scale, <strong>Flux Balance Analysis (FBA)</strong> under steady-state optimizes objectives (growth, production) under constraints (nutrients).:contentReference[oaicite:7]{index=7}</p>
+        </details>
+        <details>
+          <summary>Applications</summary>
+          <p>Drug target discovery in cancer, viability prediction of mutants, and biotechnological optimization (bioethanol, antibiotics, biopolymers) via metabolic engineering.:contentReference[oaicite:8]{index=8}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Tools</span>
+        <h3>Languages & Software</h3>
+        <details>
+          <summary>SBML</summary>
+          <p>Open standard to describe systems biology models (“HTML of models”), interoperable across platforms; repositories like BioModels enable reuse.:contentReference[oaicite:9]{index=9}</p>
+        </details>
+        <details>
+          <summary>COPASI</summary>
+          <p>Simulation/analysis of biochemical networks: deterministic ODEs and stochastic Gillespie runs, parameter fitting, sensitivity, and metabolic control.:contentReference[oaicite:10]{index=10}</p>
+        </details>
+        <details>
+          <summary>Cytoscape</summary>
+          <p>Visualization/analytics of molecular networks with apps for communities, KEGG/Reactome/WikiPathways routes, and omics integration.:contentReference[oaicite:11]{index=11}</p>
+        </details>
+        <details>
+          <summary>Others</summary>
+          <p>CellDesigner, COBRA Toolbox/COBRApy, and R/Python/MATLAB packages. Typical flow: reconstruct → export SBML → simulate → visualize.:contentReference[oaicite:12]{index=12}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Applications</span>
+        <h3>Biomedicine & Therapies</h3>
+        <details>
+          <summary>Impact</summary>
+          <p>Identify vulnerabilities in signaling and prioritize drug targets. In silico “virtual labs” test hypotheses before wet-lab, reducing cost and focusing experiments.:contentReference[oaicite:13]{index=13}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Applications</span>
+        <h3>Genetic Engineering & Biotechnology</h3>
+        <details>
+          <summary>Production optimization</summary>
+          <p>Use FBA to redirect fluxes to desired products (biofuels, chemicals). Detect bottlenecks and CRISPR targets.:contentReference[oaicite:14]{index=14}</p>
+        </details>
+        <details>
+          <summary>Agriculture</summary>
+          <p>Plant development and gene network models to improve yield, flowering, and stress resistance.:contentReference[oaicite:15]{index=15}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Applications</span>
+        <h3>Synthetic Biology</h3>
+        <details>
+          <summary>Rational design</summary>
+          <p>Circuits (sensors, oscillators, counters) are designed, simulated, and iterated. Examples: Repressilator; I1-FFL biosensors with adaptive transient responses.:contentReference[oaicite:16]{index=16}</p>
+        </details>
+        <details>
+          <summary>Use cases</summary>
+          <p>Therapeutic bacteria, self-regulated bioremediation, and engineered yeasts for drugs/bioproducts.:contentReference[oaicite:17]{index=17}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Reference Management</span>
+        <h3>Zotero & Mendeley</h3>
+        <details>
+          <summary>Why use them?</summary>
+          <p>Collect, organize, and cite sources (APA, IEEE, Vancouver) with editor integration; enable annotation, shared folders, and instant style switching.:contentReference[oaicite:18]{index=18}</p>
+        </details>
+      </article>
+
+      <article class="card">
+        <span class="pill">Conclusions</span>
+        <h3>Key for Modern Bioinformatics</h3>
+        <details open>
+          <summary>Main message</summary>
+          <p>Modeling provides a quantitative, predictive view of living systems, accelerating discoveries in health, industry, and synthetic biology. With robust standards and tools, it will continue powering transformative advances.:contentReference[oaicite:19]{index=19}</p>
+        </details>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="refs">
+      <h3 id="refs">Selected References</h3>
+      <details>
+        <summary>Show</summary>
+        <ul>
+          <li>SBML Team (2021). SBML v3.2. SBML.org.</li>
+          <li>COPASI Development Team (2025). COPASI 4.45.</li>
+          <li>Martí-Baena, García-Ojalvo & Serrano (2024). SEBBM 220.</li>
+          <li>Paul et al. (2021). Scientific Reports 11(213).</li>
+          <li>Cytoscape (2023). Network analysis platform.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="card">
+      <h3>Concept Roulette</h3>
+      <p>Not sure where to start? Spin the wheel and study the concept you get.</p>
+      <button type="button" class="cta" id="spin">🎡 Spin</button>
+      <p id="result" style="font-weight:800; margin-top:.6rem"></p>
+    </section>
+  </main>
+
+  <footer>
+    Made with 💙 to learn bioinformatics playfully. Tip: press <strong>?</strong> for shortcuts.
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="sticker" id="sticker" aria-label="Drag me">🌟 Drag me</div>
+  <div class="egg" title=":)"
+       style="position:fixed; top:8px; left:8px; width:10px; height:10px; border-radius:50%; background:#7df9ff22; border:1px dashed #7df9ff44"></div>
+
+  <script>
+    // Theme setup (system + saved preference)
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme', savedTheme || (prefersDark ? 'dark' : 'light'));
+
+    // Live filter (debounced)
+    const search = document.getElementById('search');
+    const cards = [...document.querySelectorAll('#content .card')];
+    let tId;
+    search.addEventListener('input', (e)=>{
+      clearTimeout(tId);
+      const q = e.target.value.toLowerCase();
+      tId = setTimeout(()=>{
+        cards.forEach(c=>{
+          const hit = c.textContent.toLowerCase().includes(q);
+          c.hidden = !hit;
+        });
+      }, 160);
+    });
+
+    // Print
+    document.getElementById('printBtn').addEventListener('click', (e)=>{ window.print() });
+
+    // Dark toggle
+    const toggle = document.getElementById('darkToggle');
+    function setTheme(next){
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      document.body.style.color = getComputedStyle(root).getPropertyValue('--fg');
+      toggle.textContent = next === 'dark' ? '🌘 Dark mode' : '🌞 Light mode';
+      toast(next === 'dark' ? 'Dark mode enabled 🌙' : 'Light mode enabled ☀️');
+    }
+    toggle.addEventListener('click', ()=>{
+      const current = root.getAttribute('data-theme') || 'dark';
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+    toggle.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggle.click(); }});
+
+    // Toast
+    const tips = [
+      'Tip: FBA = constrained optimization at steady state.',
+      'Did you know? COPASI simulates ODEs and Gillespie stochastic processes.',
+      'GRNs: think genes (nodes) and regulations (edges).',
+      'SBML is like the HTML of models — interoperable!',
+      'I1-FFL: transient adaptive responses for biosensors.',
+      'Cytoscape + omics = networks with biological meaning.'
+    ];
+    function toast(msg){
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      setTimeout(()=> el.classList.remove('show'), 2600);
+    }
+
+    // Floaters
+    document.querySelectorAll('.floater').forEach((btn,i)=>{
+      btn.addEventListener('click', ()=>{
+        if(i===0) toast('🎉 Great! Scroll down and open the summaries.');
+        if(i===1) toast('🎲 ' + tips[Math.floor(Math.random()*tips.length)]);
+        if(i===2) confetti();
+        if(i===3) { document.body.classList.toggle('lab'); toast('🧪 Lab Mode: test your hypotheses'); }
+      });
+    });
+
+    // Confetti (bounded + reduced motion aware)
+    function confetti(){
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const rootEl = document.getElementById('confetti');
+      const MAX = 160;
+      const current = rootEl.querySelectorAll('i').length;
+      const toMake = Math.max(0, Math.min(60, MAX - current));
+      for(let i=0;i<toMake;i++){
+        const p = document.createElement('i');
+        p.style.left = Math.random()*100+'%';
+        p.style.animation = `fall ${1.2 + Math.random()*1.8}s linear forwards`;
+        p.style.transform = `translateY(-120px) rotate(${Math.random()*360}deg)`;
+        rootEl.appendChild(p);
+        setTimeout(()=>p.remove(), 3000);
+      }
+    }
+    const style = document.createElement('style');
+    style.textContent = `@keyframes fall{to{transform:translateY(120vh) rotate(720deg); opacity:0}}`;
+    document.head.appendChild(style);
+
+    // Mutant button
+    const mutant = document.getElementById('mutantBtn');
+    const mutantLabels = ['Change!', 'Again!', 'More?', 'Keep going!', '🙃'];
+    let m = 0;
+    mutant.addEventListener('click', ()=>{
+      mutant.classList.toggle('morphed');
+      mutant.querySelector('span').textContent = mutantLabels[(++m)%mutantLabels.length];
+      toast('🔁 Knowledge evolves with each iteration.');
+    });
+
+    // Draggable sticker (clamped to viewport)
+    const sticker = document.getElementById('sticker');
+    let sx=0, sy=0, dragging=false;
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+    sticker.addEventListener('pointerdown', e=>{
+      dragging=true; sx=e.clientX - sticker.offsetLeft; sy=e.clientY - sticker.offsetTop; sticker.setPointerCapture(e.pointerId); sticker.style.cursor='grabbing';
+    });
+    sticker.addEventListener('pointermove', e=>{
+      if(!dragging) return;
+      const x = clamp(e.clientX - sx, 0, window.innerWidth - sticker.offsetWidth);
+      const y = clamp(e.clientY - sy, 0, window.innerHeight - sticker.offsetHeight);
+      sticker.style.left = x+'px'; sticker.style.top = y+'px';
+    });
+    sticker.addEventListener('pointerup', e=>{
+      dragging=false; sticker.releasePointerCapture(e.pointerId); sticker.style.cursor='grab';
+    });
+
+    // Roulette
+    const wheel = ['GRN','FBA','SBML','COPASI','Cytoscape','Gillespie','I1-FFL','ODEs','Rule-based','BioModels'];
+    document.getElementById('spin').addEventListener('click', ()=>{
+      const r = wheel[Math.floor(Math.random()*wheel.length)];
+      document.getElementById('result').textContent = '👉 Study today: ' + r;
+      toast('Suggested topic: '+r);
+    });
+
+    // Keyboard help
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === '?') toast('Shortcuts: / filter · P print · C confetti · D toggle theme');
+      if(e.key.toLowerCase() === 'c') confetti();
+      if(e.key.toLowerCase() === 'p') window.print();
+      if(e.key.toLowerCase() === 'd') toggle.click();
+      if(e.key === '/') { e.preventDefault(); search.focus(); }
+      if(e.key === 'Escape'){ search.value=''; search.dispatchEvent(new Event('input')); }
+    });
+  </script>
+</body>
+</html>
